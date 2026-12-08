@@ -16,7 +16,7 @@ import { checkGstin, gstinCheckChar, normalizeGstin } from "../shared/gstin";
 import { fmtDateIST, fmtDateTimeIST, isoDateIST } from "../shared/dates";
 import { intParam, recallParams } from "../shared/params";
 import { randomSample, secureRandomInt } from "../shared/sample";
-import { fmtHours } from "../src/lib/format";
+import { fmtDate, fmtHours } from "../src/lib/format";
 
 const item = (over: Partial<ItemFields> = {}): ItemFields => ({
   kind: "item", id: "I-1", batch: "B-1024", mfr: "M-07", product: "PCM-500", mfg: "2026-10-02", exp: "2028-10-01", salt: "9f3a", ...over,
@@ -211,6 +211,18 @@ describe("dates", () => {
     const ts = Date.parse("2026-11-05T19:30:00Z"); // 01:00 on 6 Nov in India
     expect(fmtDateIST(ts)).toBe("6/11/2026");
     expect(fmtDateTimeIST(ts)).toMatch(/^6\/11\/2026, 1:00:00\s?am$/i);
+  });
+});
+
+describe("fmtDate", () => {
+  it("shows a YYYY-MM-DD date as that day in any time zone", () => {
+    // Run under TZ=America/Los_Angeles this read "7 Dec 2026" before the fix.
+    expect(fmtDate("2026-12-08")).toBe(new Date(Date.UTC(2026, 11, 8)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
+    expect(fmtDate("2026-12-08")).toMatch(/^8 Dec 2026$/);
+  });
+  it("still shows a timestamp in local time", () => {
+    const ts = Date.UTC(2026, 11, 8, 23, 30);
+    expect(fmtDate(ts)).toBe(new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }));
   });
 });
 

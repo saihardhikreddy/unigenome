@@ -1,4 +1,12 @@
-export const fmtDate = (ts: number | string) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+// A bare "YYYY-MM-DD" (mfg and expiry dates) is a calendar date, but new Date() reads it as UTC
+// midnight, so a browser west of UTC showed it a day early ("expires 7 Dec" for 2026-12-08).
+// Format those in UTC so the date shown is the date stored; timestamps stay in local time.
+const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
+export const fmtDate = (ts: number | string) =>
+  new Date(ts).toLocaleDateString("en-IN", {
+    day: "numeric", month: "short", year: "numeric",
+    ...(typeof ts === "string" && CALENDAR_DATE.test(ts) ? { timeZone: "UTC" } : {}),
+  });
 export const fmtDateTime = (ts: number | string) =>
   new Date(ts).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 export function fmtHours(h: number) {
