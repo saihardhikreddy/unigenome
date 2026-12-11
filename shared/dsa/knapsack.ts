@@ -24,15 +24,21 @@ export function knapsack2D(items: Candidate[], budget: number, staff: number) {
   const n = items.length;
   const B = Math.max(0, Math.floor(budget));
   const S = Math.max(0, Math.floor(staff));
+  // Table indexes must be whole numbers. A fractional cost (1.5 thousand rupees) indexed
+  // dp[i - 1][b - 1.5], which is undefined, and the planner crashed. Costs and staff are rounded
+  // up, so a pick never goes over the real budget; negatives count as 0.
+  const units = (v: number) => Math.max(0, Math.ceil(Number(v) || 0));
   const dp: number[][][] = Array.from({ length: n + 1 }, () =>
     Array.from({ length: B + 1 }, () => new Array<number>(S + 1).fill(0)),
   );
   for (let i = 1; i <= n; i++) {
     const it = items[i - 1];
+    const c = units(it.cost);
+    const st = units(it.staff);
     for (let b = 0; b <= B; b++) {
       for (let s = 0; s <= S; s++) {
         let best = dp[i - 1][b][s]; // skip candidate i
-        if (it.cost <= b && it.staff <= s) best = Math.max(best, dp[i - 1][b - it.cost][s - it.staff] + it.risk);
+        if (c <= b && st <= s) best = Math.max(best, dp[i - 1][b - c][s - st] + it.risk);
         dp[i][b][s] = best;
       }
     }
@@ -45,8 +51,8 @@ export function knapsack2D(items: Candidate[], budget: number, staff: number) {
     if (dp[i][b][s] !== dp[i - 1][b][s]) {
       const it = items[i - 1];
       chosen.unshift(it.id);
-      b -= it.cost;
-      s -= it.staff;
+      b -= units(it.cost);
+      s -= units(it.staff);
     }
   }
   const pick = items.filter((x) => chosen.includes(x.id));

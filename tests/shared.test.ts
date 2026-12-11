@@ -147,6 +147,16 @@ describe("structures", () => {
     expect(knapsack2D(items, 10, 3).result).toMatchObject({ risk: 46, chosen: ["R2", "R3"] });
     expect(greedyAllocate(items, 10, 3)).toMatchObject({ risk: 45, chosen: ["R1", "R4"] });
   });
+  it("knapsack takes fractional costs without crashing and stays within budget", () => {
+    const items = [
+      { id: "a", cost: 1.5, staff: 1, risk: 5 }, { id: "b", cost: 2, staff: 1, risk: 3 },
+      { id: "c", cost: 2.2, staff: 1, risk: 4 },
+    ];
+    // 1.5 and 2.2 count as 2 and 3 budget units: a + b fits in 4, a + c does not.
+    const r = knapsack2D(items, 4, 2).result;
+    expect(r).toMatchObject({ chosen: ["a", "b"], risk: 8, cost: 3.5, staff: 2 });
+    expect(knapsack2D([{ id: "x", cost: -1, staff: 0.5, risk: 2 }], 0, 1).result.chosen).toEqual(["x"]);
+  });
   it("DFS walks the packaging tree", () => {
     const kids: Record<string, string[]> = { P: ["C1", "C2"], C1: ["a", "b"], C2: ["c"] };
     expect(dfsCollect("P", (x) => kids[x] ?? [])).toEqual(["P", "C1", "a", "b", "C2", "c"]);
