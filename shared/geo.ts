@@ -12,8 +12,12 @@ const R_KM = 6371;
  * Numbers sent as strings ("17.38") are accepted; anything non-numeric, missing or outside
  * the globe (lat beyond ±90, lng beyond ±180) is null, i.e. "no location".
  */
+// Plain decimal numbers only. Number() also reads "0x11" (17), "0b1" and "0o7", so a hex string
+// from a buggy client used to land as a real-looking coordinate instead of "no location".
+const DECIMAL = /^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i;
+
 export function toGeoPoint(lat: unknown, lng: unknown): GeoPoint | null {
-  const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+  const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && DECIMAL.test(v) ? Number(v) : NaN);
   const la = num(lat);
   const ln = num(lng);
   if (!Number.isFinite(la) || !Number.isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return null;

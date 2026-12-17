@@ -171,7 +171,9 @@ describe("structures", () => {
     expect(toGeoPoint(17.39, 78.49)).toEqual({ lat: 17.39, lng: 78.49 });
     expect(toGeoPoint("17.39", " 78.49 ")).toEqual({ lat: 17.39, lng: 78.49 });
     expect(toGeoPoint(-90, 180)).toEqual({ lat: -90, lng: 180 });
-    for (const [lat, lng] of [[17.39, undefined], [null, 78.49], ["", ""], ["abc", 78.49], [91, 0], [0, -181], [NaN, 0], [{}, []]]) {
+    expect(toGeoPoint("+17.5", "-.5")).toEqual({ lat: 17.5, lng: -0.5 });
+    for (const [lat, lng] of [[17.39, undefined], [null, 78.49], ["", ""], ["abc", 78.49], [91, 0], [0, -181], [NaN, 0], [{}, []],
+      ["0x11", 78.49], [17.39, "0b1"], ["0o7", 0], ["Infinity", 0], ["1_0", 0]]) {
       expect(toGeoPoint(lat, lng)).toBeNull();
     }
   });
