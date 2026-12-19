@@ -64,7 +64,7 @@ export async function seedDemo(opts: { reset?: boolean } = {}) {
 
 /** Demo company proofs: a valid-looking GSTIN (correct check digit) and a generated licence certificate image. */
 function demoProof(name: string, role: string, state: string, n: number) {
-  const pan = "AAB" + "CDEFGHJKLM"[n % 10] + "PQRSTUVWXY"[(n * 3) % 10] + String(1000 + n * 37).slice(-4) + "ABCDEFGHJK"[n % 10];
+  const pan = "AAB" + "ABCFGHJLPT"[n % 10] + "PQRSTUVWXY"[(n * 3) % 10] + String(1000 + n * 37).slice(-4) + "ABCDEFGHJK"[n % 10];
   const g14 = state + pan + "1Z";
   const gstin = g14 + gstinCheckChar(g14);
   const kind = role === "manufacturer" ? "Form 25 · Manufacturing licence" : role === "warehouse" ? "Form 20B/21B · Wholesale drug licence" : "Form 20/21 · Retail drug licence";

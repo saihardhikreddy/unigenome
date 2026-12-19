@@ -25,9 +25,16 @@ export function checkGstin(raw: string): { ok: boolean; reason?: string; state?:
   if (!FORMAT.test(g)) return { ok: false, reason: "not in GSTIN format" };
   const state = STATES[g.slice(0, 2)];
   if (!state) return { ok: false, reason: `no state has GST code ${g.slice(0, 2)}` };
+  // The PAN's 4th character is the holder type (C company, F firm or LLP, P person, ...). Any
+  // other letter fits the pattern above but is no PAN the tax department issues.
+  if (!PAN_HOLDER_TYPES.includes(g[5])) return { ok: false, reason: `PAN ${g.slice(2, 12)} has no holder type "${g[5]}" (4th letter)` };
   if (gstinCheckChar(g.slice(0, 14)) !== g[14]) return { ok: false, reason: "check digit is wrong (typo or made up)" };
   return { ok: true, state, pan: g.slice(2, 12) };
 }
+
+// PAN holder types: Association of persons, Body of individuals, Company, Firm/LLP, Government,
+// HUF, Artificial juridical person, Local authority, Person, Trust.
+const PAN_HOLDER_TYPES = "ABCFGHJLPT";
 
 // GST state and union territory codes (the first two digits of every GSTIN).
 const STATES: Record<string, string> = {

@@ -206,6 +206,13 @@ describe("gstin", () => {
     expect(checkGstin(grouped)).toEqual({ ok: true, state: "Telangana", pan: "AABCN1234K" });
   });
 
+  it("rejects a PAN whose 4th letter is no holder type", () => {
+    for (const t of "ABCFGHJLPT") expect(checkGstin(gstin(`36AAB${t}N1234K1Z`)).ok).toBe(true);
+    for (const t of "DEKMQZ") {
+      expect(checkGstin(gstin(`36AAB${t}N1234K1Z`))).toMatchObject({ ok: false, reason: expect.stringContaining(`"${t}"`) });
+    }
+  });
+
   it("rejects malformed input", () => {
     expect(checkGstin("36AABCN1234K1Y5").ok).toBe(false); // 14th character must be Z
     expect(checkGstin("").ok).toBe(false);
