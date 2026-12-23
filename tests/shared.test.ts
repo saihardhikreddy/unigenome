@@ -11,7 +11,7 @@ import { AVLTree, ROTATION_LOG_MAX } from "../shared/dsa/avl";
 import { Graph, bfs, dijkstra } from "../shared/dsa/graph";
 import { greedyAllocate, knapsack2D } from "../shared/dsa/knapsack";
 import { dfsCollect } from "../shared/dsa/tree";
-import { haversineKm, impliedSpeedKmh, toGeoPoint } from "../shared/geo";
+import { haversineKm, impliedSpeedKmh, roundForPrivacy, toGeoPoint } from "../shared/geo";
 import { checkGstin, gstinCheckChar, normalizeGstin } from "../shared/gstin";
 import { fmtDateIST, fmtDateTimeIST, isoDateIST } from "../shared/dates";
 import { intParam, recallParams } from "../shared/params";
@@ -166,6 +166,20 @@ describe("structures", () => {
     expect(km).toBeGreaterThan(1230);
     expect(km).toBeLessThan(1270);
     expect(impliedSpeedKmh({ lat: 17.39, lng: 78.49, ts: 0 }, { lat: 28.61, lng: 77.21, ts: 40 * 60_000 })).toBeGreaterThan(1800);
+  });
+  it("implied speed with no time between scans", () => {
+    const a = { lat: 17.39, lng: 78.49, ts: 1000 };
+    expect(impliedSpeedKmh(a, { ...a, lng: 78.495 })).toBe(0);          // ~0.5 km apart: GPS noise
+    expect(impliedSpeedKmh(a, { lat: 28.61, lng: 77.21, ts: 1000 })).toBe(Infinity);
+    // Order of the two scans doesn't matter.
+    const b = { lat: 28.61, lng: 77.21, ts: 1000 + 3_600_000 };
+    expect(impliedSpeedKmh(b, a)).toBeCloseTo(impliedSpeedKmh(a, b), 9);
+  });
+  it("rounds a location to 2 decimal places, never to -0", () => {
+    expect(roundForPrivacy({ lat: 17.38712, lng: 78.49188 })).toEqual({ lat: 17.39, lng: 78.49 });
+    expect(roundForPrivacy({ lat: -33.86882, lng: 151.20929 })).toEqual({ lat: -33.87, lng: 151.21 });
+    const p = roundForPrivacy({ lat: -0.004, lng: -0.001 });
+    expect(Object.is(p.lat, 0) && Object.is(p.lng, 0)).toBe(true);
   });
   it("a phone location is used only when it is a real place", () => {
     expect(toGeoPoint(17.39, 78.49)).toEqual({ lat: 17.39, lng: 78.49 });

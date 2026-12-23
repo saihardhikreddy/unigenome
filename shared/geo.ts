@@ -40,8 +40,10 @@ export function impliedSpeedKmh(a: GeoPoint & { ts: number }, b: GeoPoint & { ts
   return km / hours;
 }
 
-/** Round a location to about 1 km (2 decimal places) for buyer privacy. */
-export const roundForPrivacy = (p: GeoPoint): GeoPoint => ({
-  lat: Math.round(p.lat * 100) / 100,
-  lng: Math.round(p.lng * 100) / 100,
-});
+/**
+ * Round a location to about 1 km (2 decimal places) for buyer privacy. Points just west of
+ * Greenwich or south of the equator used to round to -0, which String() hides but Object.is,
+ * toEqual and Intl formatting ("-0") do not; "+ 0" turns it into a plain 0.
+ */
+const round2 = (v: number) => Math.round(v * 100) / 100 + 0;
+export const roundForPrivacy = (p: GeoPoint): GeoPoint => ({ lat: round2(p.lat), lng: round2(p.lng) });
