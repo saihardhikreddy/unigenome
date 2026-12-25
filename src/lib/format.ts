@@ -10,7 +10,9 @@ export const fmtDate = (ts: number | string) =>
 export const fmtDateTime = (ts: number | string) =>
   new Date(ts).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 export function fmtHours(h: number) {
-  if (!Number.isFinite(h)) return "unknown";
+  // A negative duration (a receipt stamped before its dispatch, from a scanner whose clock is
+  // behind) used to show as "-12 min"; there is no transit time to report from that.
+  if (!Number.isFinite(h) || h < 0) return "unknown";
   // Round first, then choose the unit: 0.999 h rounded to minutes was "60 min" rather than
   // "1.0 h", and 47.6 h rounded to whole hours was "48 h" rather than "2.0 days".
   if (Math.round(h * 60) < 60) return `${Math.round(h * 60)} min`;

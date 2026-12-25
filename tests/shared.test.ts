@@ -273,6 +273,12 @@ describe("fmtHours", () => {
     expect(fmtHours(NaN)).toBe("unknown");
     expect(fmtHours(Infinity)).toBe("unknown");
   });
+
+  it("says unknown for a negative duration (clocks out of step), but keeps zero", () => {
+    expect(fmtHours(-0.2)).toBe("unknown"); // was "-12 min"
+    expect(fmtHours(-30)).toBe("unknown");
+    expect(fmtHours(0)).toBe("0 min");
+  });
 });
 
 describe("query parameters", () => {
