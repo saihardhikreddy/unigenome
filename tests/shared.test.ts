@@ -17,6 +17,7 @@ import { fmtDateIST, fmtDateTimeIST, isoDateIST } from "../shared/dates";
 import { intParam, recallParams } from "../shared/params";
 import { randomSample, secureRandomInt } from "../shared/sample";
 import { fmtDate, fmtHours } from "../src/lib/format";
+import { nearestSite } from "../src/lib/geo";
 
 const item = (over: Partial<ItemFields> = {}): ItemFields => ({
   kind: "item", id: "I-1", batch: "B-1024", mfr: "M-07", product: "PCM-500", mfg: "2026-10-02", exp: "2028-10-01", salt: "9f3a", ...over,
@@ -180,6 +181,19 @@ describe("structures", () => {
     expect(roundForPrivacy({ lat: -33.86882, lng: 151.20929 })).toEqual({ lat: -33.87, lng: 151.21 });
     const p = roundForPrivacy({ lat: -0.004, lng: -0.001 });
     expect(Object.is(p.lat, 0) && Object.is(p.lng, 0)).toBe(true);
+  });
+  it("a scan is credited to the nearest registered site within 1 km, else to none", () => {
+    const sites = [
+      { id: "WH-HYD", lat: 17.385, lng: 78.4867 },
+      { id: "WH-SEC", lat: 17.4399, lng: 78.4983 },
+      { id: "BROKEN", lat: NaN, lng: NaN },   // a site saved without coordinates never wins
+    ];
+    expect(nearestSite(sites, { lat: 17.3855, lng: 78.487 })?.id).toBe("WH-HYD");
+    expect(nearestSite(sites, { lat: 17.4395, lng: 78.498 })?.id).toBe("WH-SEC");
+    // Halfway between the two (about 3 km from each): near neither, so no site
+    expect(nearestSite(sites, { lat: 17.4125, lng: 78.4925 })).toBeNull();
+    expect(nearestSite(sites, { lat: 17.4125, lng: 78.4925 }, 5)?.id).toBeDefined();
+    expect(nearestSite([], { lat: 17.385, lng: 78.4867 })).toBeNull();
   });
   it("a phone location is used only when it is a real place", () => {
     expect(toGeoPoint(17.39, 78.49)).toEqual({ lat: 17.39, lng: 78.49 });
