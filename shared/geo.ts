@@ -14,7 +14,7 @@ const R_KM = 6371;
  */
 // Plain decimal numbers only. Number() also reads "0x11" (17), "0b1" and "0o7", so a hex string
 // from a buggy client used to land as a real-looking coordinate instead of "no location".
-const DECIMAL = /^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i;
+export const DECIMAL = /^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i;
 
 export function toGeoPoint(lat: unknown, lng: unknown): GeoPoint | null {
   const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && DECIMAL.test(v) ? Number(v) : NaN);

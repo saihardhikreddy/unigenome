@@ -1,11 +1,14 @@
 // Query-string numbers for the API, made safe to compute with.
+import { DECIMAL } from "./geo";
 
 /**
  * A whole number from a query value, kept within [lo, hi]. Missing or non-numeric input
  * ("abc", "") gives the default instead of NaN, which would otherwise flow into array sizes.
+ * Only decimal text counts: Number() also reads "0x10" (16), "0b11" and "0o7", so ?budget=0x3c
+ * used to plan with 60. Those now get the default too, as toGeoPoint already does for locations.
  */
 export function intParam(raw: string | undefined | null, def: number, lo: number, hi: number): number {
-  const n = raw == null || raw.trim() === "" ? NaN : Number(raw);
+  const n = raw == null || !DECIMAL.test(raw) ? NaN : Number(raw);
   if (!Number.isFinite(n)) return def;
   return Math.min(hi, Math.max(lo, Math.floor(n)));
 }

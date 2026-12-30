@@ -302,6 +302,9 @@ describe("query parameters", () => {
     expect(intParam("100000000", 10, 1, 60)).toBe(60);
     expect(intParam("-5", 10, 1, 60)).toBe(1);
     for (const junk of [undefined, null, "", "  ", "abc", "NaN", "Infinity"]) expect(intParam(junk, 10, 1, 60)).toBe(10);
+    for (const nonDecimal of ["0x3c", "0b11", "0o7", "1_000", "5px"]) expect(intParam(nonDecimal, 10, 1, 60)).toBe(10);
+    expect(intParam(" 8 ", 10, 1, 60)).toBe(8);
+    expect(intParam("+.5e1", 10, 1, 60)).toBe(5);
   });
 
   it("keeps the public recall planner's knapsack table small", () => {
