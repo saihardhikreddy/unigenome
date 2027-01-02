@@ -9,6 +9,9 @@ export class Graph {
   }
 
   addEdge(from: string, to: string, w = 1) {
+    // Dijkstra settles a node the first time it is popped, which is only right when no edge is
+    // negative; a negative or NaN weight gave wrong shortest paths without any error.
+    if (!Number.isFinite(w) || w < 0) throw new RangeError(`edge weight must be a finite number >= 0, got ${w}`);
     this.addNode(from);
     this.addNode(to);
     const list = this.adj.get(from)!;

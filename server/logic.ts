@@ -169,8 +169,11 @@ export async function routeGraph() {
        FROM shipments WHERE status = 'received' AND received_by = to_party GROUP BY from_party, to_party`,
   );
   const g = new Graph();
-  for (const r of rows) g.addEdge(r.from_party, r.to_party, Number(r.hours));
-  return { g, rows };
+  // A route whose average transit comes out negative (receiving phone's clock behind the
+  // dispatching one's) has no usable duration: leave it out rather than feed Dijkstra a negative edge.
+  const usable = rows.filter((r: any) => Number.isFinite(Number(r.hours)) && Number(r.hours) >= 0);
+  for (const r of usable) g.addEdge(r.from_party, r.to_party, Number(r.hours));
+  return { g, rows: usable };
 }
 
 export async function estimateArrival(from: string, to: string) {

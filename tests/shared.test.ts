@@ -140,6 +140,15 @@ describe("structures", () => {
     expect(r.dist.R1).toBe(2.5);
     expect(r.pathTo("R1")).toEqual(["M", "W2", "W1", "R1"]);
   });
+  it("Graph refuses negative and non-numeric edge weights", () => {
+    const g = new Graph();
+    expect(() => g.addEdge("A", "B", -1)).toThrow(RangeError);
+    expect(() => g.addEdge("A", "B", NaN)).toThrow(RangeError);
+    expect(() => g.addEdge("A", "B", Infinity)).toThrow(RangeError);
+    expect(g.nodes).toEqual([]);
+    g.addEdge("A", "B", 0);
+    expect(dijkstra(g, "A").dist.B).toBe(0);
+  });
   it("knapsack beats greedy on the doc example", () => {
     const items = [
       { id: "R1", cost: 6, staff: 1, risk: 30 }, { id: "R2", cost: 5, staff: 1, risk: 24 },
